@@ -1,0 +1,14 @@
+{
+  "name": "antigravity-zh-cn",
+  "displayName": "Antigravity 简体中文汉化插件",
+  "description": "内置到 Antigravity 桌面端的非破坏式简体中文汉化插件。首次激活只需运行一次 scripts/apply-and-restart.cmd 备份并切换 app.asar；后续词典更新支持实时热重载，无需重启或重跑脚本。",
+  "version": "1.2.0",
+  "author": "qyy2333",
+  "homepage": "https://github.com/qyy2333/antigravity-zh-cn",
+  "repository": "https://github.com/qyy2333/antigravity-zh-cn",
+  "suggestedPrompts": [
+    "检查 Antigravity 汉化状态，指引我完成首次激活或在更新后重打补丁",
+    "读取我按 Ctrl+Shift+U 导出的未翻译词条并补全到汉化词典",
+    "卸载 Antigravity 内置汉化并恢复原版英文界面"
+  ]
+}
