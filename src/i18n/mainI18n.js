@@ -46,6 +46,7 @@ function getPrefs() {
   return {
     locale: cfg && cfg.locale === "en" ? "en" : "zh-CN",
     keepEnglishOptions: Boolean(cfg && cfg.keepEnglishOptions),
+    shortTimeUnits: Boolean(cfg && cfg.shortTimeUnits),
     entryMode: cfg && cfg.entryMode === "floating" ? "floating" : "titlebar",
   };
 }
@@ -58,6 +59,10 @@ function savePrefs(patch) {
       patch && patch.keepEnglishOptions !== undefined
         ? Boolean(patch.keepEnglishOptions)
         : current.keepEnglishOptions,
+    shortTimeUnits:
+      patch && patch.shortTimeUnits !== undefined
+        ? Boolean(patch.shortTimeUnits)
+        : current.shortTimeUnits,
     entryMode:
       patch && patch.entryMode !== undefined
         ? (patch.entryMode === "floating" ? "floating" : "titlebar")
@@ -198,6 +203,12 @@ function createLanguageSubmenu(prefs, actions) {
         click: (menuItem) => actions.setPrefs({ keepEnglishOptions: Boolean(menuItem.checked) }),
       },
       {
+        label: isZh ? "时间单位保留 d/h/m" : "Short Time Units (d/h/m)",
+        type: "checkbox",
+        checked: Boolean(prefs.shortTimeUnits),
+        click: (menuItem) => actions.setPrefs({ shortTimeUnits: Boolean(menuItem.checked) }),
+      },
+      {
         label: isZh ? "重载词典 (热更新)" : "Reload Dictionary",
         click: () => actions.reload(),
       },
@@ -259,6 +270,8 @@ function isLocalPluginSubframeUrl(url) {
 function buildSubframeScript(payload) {
   const safePayload = JSON.stringify({
     locale: payload.locale,
+    keepEnglishOptions: Boolean(payload.keepEnglishOptions),
+    shortTimeUnits: Boolean(payload.shortTimeUnits),
     exact: payload.exact || {},
     patterns: payload.patterns || [],
   });
@@ -267,10 +280,13 @@ function buildSubframeScript(payload) {
     if(!window.__AGY_SUBFRAME_I18N__){
       var SKIP="script,style,noscript,svg,code,pre,kbd,samp,textarea,.monaco-editor,.xterm,[contenteditable='true']";
       var ATTRS=["placeholder","data-placeholder","title","aria-label"];
+      var KEEP_OPT={"turbo":1,"auto":1,"ask":1,"deny":1,"allow":1,"always ask":1,"always proceed":1,"request review":1,"require review":1,"proceed in sandbox":1,"strict":1,"planning":1,"fast":1,"execution":1,"low":1,"medium":1,"high":1,"off":1,"on":1,"default":1,"custom":1,"system":1,"light":1,"dark":1,"allow once":1,"always allow":1,"never allow":1,"queue":1,"manual":1,"safe":1,"balanced":1};
       var origT=new WeakMap(), lastT=new WeakMap(), origA=new WeakMap(), lastA=new WeakMap();
-      var state={locale:"zh-CN",exact:{},lower:{},pats:[]}, applying=false, dirty=new Set(), sched=false;
+      var state={locale:"zh-CN",keepEnglishOptions:false,shortTimeUnits:false,exact:{},lower:{},pats:[]}, applying=false, dirty=new Set(), sched=false;
       function compile(b){
         state.locale=b.locale==="en"?"en":"zh-CN";
+        state.keepEnglishOptions=!!b.keepEnglishOptions;
+        state.shortTimeUnits=!!b.shortTimeUnits;
         state.exact=b.exact||{};
         state.lower={};
         for(var k in state.exact){
@@ -285,11 +301,29 @@ function buildSubframeScript(payload) {
           try{state.pats.push({r:new RegExp(p.regex,p.flags||""),rep:p.replace});}catch(_){}
         }
       }
+      function toZhDur(raw,spaced){
+        var uMap={y:"年",mo:"个月",w:"周",d:"天",h:"小时",m:"分钟",s:"秒"};
+        return raw.replace(/(\\d+)\\s*(mo|y|w|d|h|m|s)\\b/gi,function(_,n,u){return n+(spaced?" ":"")+(uMap[u.toLowerCase()]||u);}).replace(/\\s+/g," ").trim();
+      }
+      function trTime(t){
+        var m=t.match(/^Worked for\\s+(\\d+(?:d|h|m|s)(?:\\s+\\d+(?:h|m|s)){0,2})$/i);
+        if(m)return "已耗时 "+(state.shortTimeUnits?m[1]:toZhDur(m[1],true));
+        if(/^just now$/i.test(t))return state.shortTimeUnits?"just now":"刚刚";
+        if(t==="now")return state.shortTimeUnits?"now":"刚刚";
+        m=t.match(/^(\\d+(?:mo|y|w|d|h|m|s))\\s+ago$/i);
+        if(m)return (state.shortTimeUnits?m[1]:toZhDur(m[1],true))+(state.shortTimeUnits?" 前":"前");
+        if(/^\\d+(?:mo|y|w|d|h|m|s)$/.test(t))return state.shortTimeUnits?null:toZhDur(t,false);
+        return null;
+      }
       function tr(raw){
         if(typeof raw!=="string"||!raw)return null;
         var t=raw.trim(); if(!t)return null;
-        var out=Object.prototype.hasOwnProperty.call(state.exact,t)?state.exact[t]:
-                (Object.prototype.hasOwnProperty.call(state.lower,t.toLowerCase())?state.lower[t.toLowerCase()]:null);
+        if(state.keepEnglishOptions&&KEEP_OPT[t.toLowerCase()])return null;
+        var out=trTime(t);
+        if(out===null){
+          out=Object.prototype.hasOwnProperty.call(state.exact,t)?state.exact[t]:
+              (Object.prototype.hasOwnProperty.call(state.lower,t.toLowerCase())?state.lower[t.toLowerCase()]:null);
+        }
         if(out===null){
           for(var i=0;i<state.pats.length;i++){
             if(state.pats[i].r.test(t)){out=t.replace(state.pats[i].r,state.pats[i].rep);break;}
@@ -365,11 +399,22 @@ function installMainI18n(electronOverride) {
   global.__ANTIGRAVITY_I18N_INSTALLED__ = true;
 
   const electron = electronOverride || require("electron");
-  const { app, Menu, ipcMain, webContents } = electron;
+  const { app, Menu, Tray, ipcMain, webContents } = electron;
 
   let currentPrefs = getPrefs();
   let lastAppMenuTemplate = null;
+  let lastTrayInstance = null;
+  let lastTrayMenuTemplate = null;
   console.log(`[i18n-zh-cn] initialized (locale=${currentPrefs.locale}, dict=${resolveBaseDictPath()})`);
+
+  if (Tray && Tray.prototype && typeof Tray.prototype.setContextMenu === "function" && !Tray.prototype.__agyI18nWrapped) {
+    Tray.prototype.__agyI18nWrapped = true;
+    const origSetContextMenu = Tray.prototype.setContextMenu;
+    Tray.prototype.setContextMenu = function patchedSetContextMenu(menu) {
+      lastTrayInstance = this;
+      return origSetContextMenu.call(this, menu);
+    };
+  }
 
   function buildBundlePayload(prefs) {
     const pluginEnabled = isPluginEnabled();
@@ -378,6 +423,7 @@ function installMainI18n(electronOverride) {
       pluginEnabled,
       locale: pluginEnabled ? prefs.locale : "en",
       keepEnglishOptions: prefs.keepEnglishOptions,
+      shortTimeUnits: prefs.shortTimeUnits,
       entryMode: prefs.entryMode,
       exact: dict.exact,
       patterns: dict.rawPatterns,
@@ -414,6 +460,20 @@ function installMainI18n(electronOverride) {
       }
     } catch (err) {
       console.warn("[i18n-zh-cn] App menu rebuild failed:", err.message);
+    }
+
+    try {
+      if (
+        lastTrayInstance &&
+        !lastTrayInstance.isDestroyed?.() &&
+        lastTrayMenuTemplate &&
+        Menu &&
+        typeof Menu.buildFromTemplate === "function"
+      ) {
+        lastTrayInstance.setContextMenu(Menu.buildFromTemplate(lastTrayMenuTemplate));
+      }
+    } catch (err) {
+      console.warn("[i18n-zh-cn] Tray menu rebuild failed:", err.message);
     }
     return payload;
   }
@@ -525,6 +585,9 @@ function installMainI18n(electronOverride) {
 
       if (isApp && !hasLangItem) {
         lastAppMenuTemplate = template;
+      }
+      if (isTray && !hasLangItem) {
+        lastTrayMenuTemplate = template;
       }
 
       if (!pluginEnabled) {

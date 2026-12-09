@@ -178,7 +178,7 @@ function doInstall(rootDir) {
   const unpackedDir = path.join(resourcesDir, "app.asar.unpacked");
   const appDir = path.join(resourcesDir, "app");
 
-  const sourceAsar = fs.existsSync(bakPath) ? bakPath : asarPath;
+  const sourceAsar = fs.existsSync(asarPath) ? asarPath : bakPath;
   if (!fs.existsSync(sourceAsar)) {
     throw new Error(`Missing app.asar or app.asar.orig.bak in ${resourcesDir}`);
   }
@@ -216,26 +216,22 @@ function doInstall(rootDir) {
 
   let asarLocked = false;
   if (fs.existsSync(asarPath)) {
+    const oldBakPath = bakPath + ".old";
     if (fs.existsSync(bakPath)) {
-      // Old app.asar exists alongside backup (e.g., after an Antigravity update)
-      try {
-        fs.unlinkSync(asarPath);
-      } catch (err) {
-        if (err && (err.code === "EBUSY" || err.code === "EPERM")) {
-          asarLocked = true;
-        } else {
-          throw err;
-        }
+      if (fs.existsSync(oldBakPath)) fs.unlinkSync(oldBakPath);
+      fs.renameSync(bakPath, oldBakPath);
+    }
+    try {
+      fs.renameSync(asarPath, bakPath);
+      if (fs.existsSync(oldBakPath)) fs.unlinkSync(oldBakPath);
+    } catch (err) {
+      if (fs.existsSync(oldBakPath) && !fs.existsSync(bakPath)) {
+        fs.renameSync(oldBakPath, bakPath);
       }
-    } else {
-      try {
-        fs.renameSync(asarPath, bakPath);
-      } catch (err) {
-        if (err && (err.code === "EBUSY" || err.code === "EPERM")) {
-          asarLocked = true;
-        } else {
-          throw err;
-        }
+      if (err && (err.code === "EBUSY" || err.code === "EPERM")) {
+        asarLocked = true;
+      } else {
+        throw err;
       }
     }
   }

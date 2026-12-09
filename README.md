@@ -38,8 +38,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\co
 
 | 操作 | 快捷键 / 入口 | 说明 |
 | :--- | :--- | :--- |
-| 标题栏 / 悬浮汉化按钮 | 标题栏翻译图标（可切为悬浮球） | 点击打开选项菜单：切换中/英文、开启「选项名保留英文」、切换按钮位置、热重载词典、导出漏翻 |
-| 中英文实时切换 | `Ctrl+Shift+L`（macOS `Cmd+Shift+L`） | 无需重启，原地无损恢复英文或切回中文 |
+| 标题栏 / 悬浮汉化按钮 | 标题栏翻译图标（可切为悬浮球） | 点击打开选项菜单：切换中/英文、开启「选项名保留英文」、开启「时间单位保留 d/h/m」、切换按钮位置、热重载词典、导出漏翻 |
+| 中英文实时切换 | `Ctrl+Alt+L`（macOS `Cmd+Option+L`） | 无需重启，原地无损恢复英文或切回中文 |
 | 导出漏翻词条 | `Ctrl+Shift+U`（macOS `Cmd+Shift+U`） | 累加扫描当前界面未翻译的英文控件并写入 `%USERPROFILE%\.gemini\antigravity\i18n-zh-cn\untranslated.json` |
 | 菜单 / 托盘控制 | 顶部菜单或系统托盘 **语言 / Language** | 可切换语言、选项名保留英文、重载词典、导出未翻译词条 |
 | 自定义追加词典 | `%USERPROFILE%\.gemini\antigravity\i18n-zh-cn\custom.json` | 格式 `{"exact": {...}, "patterns": [...]}`，优先级高于内置词典 |

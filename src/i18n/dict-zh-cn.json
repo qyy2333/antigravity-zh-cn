@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "targetAppVersion": "44.9.1 / 2.39.0",
   "exact": {
     "File": "文件",
@@ -672,9 +672,9 @@
     "Running command": "正在运行命令",
     "Running commands": "正在运行命令",
     "Run command": "运行命令",
-    "Explored files, ran commands, edited files": "已探索文件、已执行命令、已编辑文件",
-    "Explored files, ran commands, edited artifact": "已探索文件、已执行命令、已编辑产物",
-    "Explored files, ran commands, edited artifacts": "已探索文件、已执行命令、已编辑产物",
+    "Explored files, ran commands, edited files": "已浏览文件、已执行命令、已编辑文件",
+    "Explored files, ran commands, edited artifact": "已浏览文件、已执行命令、已编辑产物",
+    "Explored files, ran commands, edited artifacts": "已浏览文件、已执行命令、已编辑产物",
     "Running commands, editing files": "正在运行命令、编辑文件",
     "Running commands, editing artifact": "正在运行命令、编辑产物",
     "Running commands, editing artifacts": "正在运行命令、编辑产物",
@@ -1579,8 +1579,8 @@
     "Thought": "思考过程",
     "Thinking...": "思考中...",
     "Thinking": "思考中",
-    "Explored": "已探索",
-    "Exploring": "正在探索",
+    "Explored": "已浏览",
+    "Exploring": "正在浏览",
     "Edited": "已编辑",
     "Editing": "正在编辑",
     "Viewed": "已查看",
@@ -2199,9 +2199,9 @@
     "Remote Control Issue": "远程控制问题",
     "Project options": "项目选项",
     "Agent response": "智能体回复",
-    "Explored files, ran commands": "已探索文件，已执行命令",
-    "Exploring file, running commands, editing artifact": "正在探索文件、运行命令、编辑产物",
-    "Exploring file, running commands, editing artifacts": "正在探索文件、运行命令、编辑产物",
+    "Explored files, ran commands": "已浏览文件，已执行命令",
+    "Exploring file, running commands, editing artifact": "正在浏览文件、运行命令、编辑产物",
+    "Exploring file, running commands, editing artifacts": "正在浏览文件、运行命令、编辑产物",
     "Drag to select a region to comment": "拖动以选择要评论的区域",
     "Select a region to comment": "选取区域以进行评论",
     "Copy markdown": "复制 Markdown",
@@ -2289,10 +2289,10 @@
     "Creating": "正在创建",
     "Deleted": "已删除",
     "Deleting": "正在删除",
-    "Explored files": "已探索文件",
-    "Exploring files": "正在探索文件",
-    "Explored file": "已探索文件",
-    "Exploring file": "正在探索文件",
+    "Explored files": "已浏览文件",
+    "Exploring files": "正在浏览文件",
+    "Explored file": "已浏览文件",
+    "Exploring file": "正在浏览文件",
     "Edited files": "已编辑文件",
     "Editing files": "正在编辑文件",
     "Edited file": "已编辑文件",
@@ -2300,19 +2300,19 @@
     "Edited artifacts": "已编辑产物",
     "Editing artifact": "正在编辑产物",
     "Editing artifacts": "正在编辑产物",
-    "Explored files, edited files": "已探索文件、已编辑文件",
-    "Explored files, edited artifact": "已探索文件、已编辑产物",
-    "Explored files, edited artifacts": "已探索文件、已编辑产物",
+    "Explored files, edited files": "已浏览文件、已编辑文件",
+    "Explored files, edited artifact": "已浏览文件、已编辑产物",
+    "Explored files, edited artifacts": "已浏览文件、已编辑产物",
     "Ran commands, edited files": "已执行命令、已编辑文件",
     "Ran commands, edited artifact": "已执行命令、已编辑产物",
     "Ran commands, edited artifacts": "已执行命令、已编辑产物",
-    "Exploring files, running commands, editing files": "正在探索文件、运行命令、编辑文件",
-    "Exploring files, running commands, editing artifact": "正在探索文件、运行命令、编辑产物",
-    "Exploring files, running commands, editing artifacts": "正在探索文件、运行命令、编辑产物",
-    "Exploring files, running commands": "正在探索文件，正在运行命令",
-    "Exploring files, editing files": "正在探索文件、编辑文件",
-    "Exploring files, editing artifact": "正在探索文件、编辑产物",
-    "Exploring files, editing artifacts": "正在探索文件、编辑产物",
+    "Exploring files, running commands, editing files": "正在浏览文件、运行命令、编辑文件",
+    "Exploring files, running commands, editing artifact": "正在浏览文件、运行命令、编辑产物",
+    "Exploring files, running commands, editing artifacts": "正在浏览文件、运行命令、编辑产物",
+    "Exploring files, running commands": "正在浏览文件，正在运行命令",
+    "Exploring files, editing files": "正在浏览文件、编辑文件",
+    "Exploring files, editing artifact": "正在浏览文件、编辑产物",
+    "Exploring files, editing artifacts": "正在浏览文件、编辑产物",
     "Browser Actuation Permissions": "浏览器操作权限",
     "Browser Configuration Required": "需要配置浏览器",
     "Browser Subagent Viewer": "浏览器子智能体查看器",
@@ -6415,7 +6415,7 @@
     "lines": "行",
     "Ask anything.": "随便问点什么。",
     "Edit project name": "编辑项目名称",
-    "Explored file, ran command": "已查看文件，已运行命令",
+    "Explored file, ran command": "已浏览文件，已运行命令",
     "Search Repositories…": "搜索代码仓库...",
     "Welcome back. Where should we pick up?": "欢迎回来。我们从哪里继续？",
     "Good to see you. What's next?": "很高兴见到你。接下来做什么？",
@@ -6506,7 +6506,17 @@
     "Google One referral": "Google One 推荐",
     "Build With Google plugins": "Build With Google 插件",
     "Compact the conversation now (summarize history to free up the context window).": "立即压缩当前对话（总结历史记录以释放上下文窗口）。",
-    "Reply to /help... (Esc to minimize)": "回复 /help...（按 Esc 最小化）"
+    "Reply to /help... (Esc to minimize)": "回复 /help...（按 Esc 最小化）",
+    "Close Swarm": "关闭蜂群",
+    "Open Swarm": "打开蜂群",
+    "From settings": "来自设置",
+    "Pin Entire Project": "置顶整个项目",
+    "Pin Project": "置顶项目",
+    "View archived in the sidebar (": "可在侧边栏中查看已归档对话（",
+    "Customize Sidebar).": "自定义侧边栏）。",
+    "menu).": "菜单）。",
+    "Explore": "浏览",
+    "Exploring...": "正在浏览..."
   },
   "patterns": [
     {
@@ -6817,12 +6827,12 @@
     {
       "regex": "^Explored\\s+(\\d+)\\s+files?,\\s+ran\\s+(\\d+)\\s+commands?$",
       "flags": "i",
-      "replace": "已查看 $1 个文件，已运行 $2 条命令"
+      "replace": "已浏览 $1 个文件，已运行 $2 条命令"
     },
     {
       "regex": "^Explored\\s+(\\d+)\\s+files?$",
       "flags": "i",
-      "replace": "已查看 $1 个文件"
+      "replace": "已浏览 $1 个文件"
     },
     {
       "regex": "^Ran\\s+(\\d+)\\s+commands?$",
@@ -6873,6 +6883,86 @@
       "regex": "^Card\\s+(\\d+)\\s+of\\s+(\\d+)$",
       "flags": "i",
       "replace": "第 $1 / $2 张卡片"
+    },
+    {
+      "regex": "^Context window\\s+(\\d+)%\\s+full$",
+      "flags": "i",
+      "replace": "上下文窗口已占用 $1%"
+    },
+    {
+      "regex": "^You have used some of your 5-hour limit,\\s+it will fully refresh in\\s+(\\d+)\\s+hours?\\s+(\\d+)\\s+minutes?\\.?$",
+      "flags": "i",
+      "replace": "您已使用部分 5 小时配额，将在 $1 小时 $2 分钟后完全刷新。"
+    },
+    {
+      "regex": "^You have used some of your 5-hour limit,\\s+it will fully refresh in\\s+(\\d+)\\s+hours?\\.?$",
+      "flags": "i",
+      "replace": "您已使用部分 5 小时配额，将在 $1 小时后完全刷新。"
+    },
+    {
+      "regex": "^You have used some of your 5-hour limit,\\s+it will fully refresh in\\s+(\\d+)\\s+minutes?\\.?$",
+      "flags": "i",
+      "replace": "您已使用部分 5 小时配额，将在 $1 分钟后完全刷新。"
+    },
+    {
+      "regex": "^You have used some of your 5-hour limit,\\s+it will fully refresh in\\s+less than a minute\\.?$",
+      "flags": "i",
+      "replace": "您已使用部分 5 小时配额，将在不到 1 分钟后完全刷新。"
+    },
+    {
+      "regex": "^No more older messages,\\s+showing\\s+(\\d+)\\s+of\\s+(\\d+)$",
+      "flags": "i",
+      "replace": "没有更早的消息了（已显示 $1 / $2 条）"
+    },
+    {
+      "regex": "^(\\d+(?:\\.\\d+)?)%\\s+used$",
+      "flags": "i",
+      "replace": "已用 $1%"
+    },
+    {
+      "regex": "^(\\d+(?:\\.\\d+)?)%\\s+of the context window used$",
+      "flags": "i",
+      "replace": "上下文窗口已使用 $1%"
+    },
+    {
+      "regex": "^([0-9.,]+[KMB]?)\\s+of\\s+([0-9.,]+[KMB]?)\\s+tokens$",
+      "flags": "i",
+      "replace": "已用 $1 / $2 tokens"
+    },
+    {
+      "regex": "^(\\d+(?:\\.\\d+)?)%\\s+left$",
+      "flags": "i",
+      "replace": "剩余 $1%"
+    },
+    {
+      "regex": "^Resets in\\s+<1m$",
+      "flags": "i",
+      "replace": "不到 1 分钟后重置"
+    },
+    {
+      "regex": "^Resets in\\s+(\\d+)d\\s+(\\d+)h$",
+      "flags": "i",
+      "replace": "$1 天 $2 小时后重置"
+    },
+    {
+      "regex": "^Resets in\\s+(\\d+)d$",
+      "flags": "i",
+      "replace": "$1 天后重置"
+    },
+    {
+      "regex": "^Resets in\\s+(\\d+)h\\s+(\\d+)m$",
+      "flags": "i",
+      "replace": "$1 小时 $2 分钟后重置"
+    },
+    {
+      "regex": "^Resets in\\s+(\\d+)h$",
+      "flags": "i",
+      "replace": "$1 小时后重置"
+    },
+    {
+      "regex": "^Resets in\\s+(\\d+)m$",
+      "flags": "i",
+      "replace": "$1 分钟后重置"
     }
   ]
 }

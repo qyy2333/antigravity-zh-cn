@@ -22,9 +22,9 @@
   if (!ipc) return;
 
   const SKIP_TEXT_SELECTOR =
-    "script,style,noscript,svg,code,pre,kbd,samp,textarea,.monaco-editor,.xterm,.cm-editor,.ProseMirror,[contenteditable='true'],[data-i18n-skip],.prose,.markdown-body,[data-message-content],[data-testid='message-content'],[data-testid='menu-option-label'],[data-mention-menu] [data-testid='hover-card-title']";
+    "script,style,noscript,svg,code,pre,kbd,samp,textarea,.monaco-editor,.xterm,.xterm-screen,.cm-editor,.ProseMirror,[contenteditable='true'],[data-i18n-skip],.prose,.markdown-body,[data-message-content],[data-testid='message-content'],[data-testid='menu-option-label'],[data-mention-menu] [data-testid='hover-card-title'],.file-viewer-root,.code-line,.line-number,.shiki,.code-block,.diff-line";
   const SKIP_ATTR_SELECTOR =
-    "script,style,noscript,svg,code,pre,kbd,samp,.monaco-editor,.xterm,.cm-editor,[data-i18n-skip]";
+    "script,style,noscript,svg,code,pre,kbd,samp,.monaco-editor,.xterm,.xterm-screen,.cm-editor,[data-i18n-skip],.file-viewer-root,.code-line,.shiki,.code-block";
   const UI_CHROME_SELECTOR =
     "button,[role='button'],[role='menuitem'],[role='tab'],[role='option'],[role='status'],[role='alert'],label,p,h1,h2,h3,h4,nav,aside,header,[role='dialog'],[data-testid='menu-option-description'],input[placeholder],textarea[placeholder],[data-placeholder],[aria-placeholder],[role='textbox']";
   const ATTRS = ["placeholder", "data-placeholder", "aria-placeholder", "title", "aria-label"];
@@ -46,6 +46,7 @@
   let pluginEnabled = true;
   let currentLocale = "zh-CN";
   let keepEnglishOptions = false;
+  let shortTimeUnits = false;
   let entryMode = "titlebar";
   let exactDict = Object.create(null);
   let exactLowerDict = Object.create(null);
@@ -70,6 +71,7 @@
     pluginEnabled = bundle.pluginEnabled !== false;
     currentLocale = !pluginEnabled ? "en" : (bundle.locale === "en" ? "en" : "zh-CN");
     keepEnglishOptions = Boolean(bundle.keepEnglishOptions);
+    shortTimeUnits = Boolean(bundle.shortTimeUnits);
     entryMode = bundle.entryMode === "floating" ? "floating" : "titlebar";
 
     exactDict = Object.assign(Object.create(null), bundle.exact || {});
@@ -98,9 +100,65 @@
     }
   }
 
+  function toZhDuration(raw, spaced) {
+    const unitMap = { y: "年", mo: "个月", w: "周", d: "天", h: "小时", m: "分钟", s: "秒" };
+    return raw
+      .replace(/(\d+)\s*(mo|y|w|d|h|m|s)\b/gi, (_m, n, u) => n + (spaced ? " " : "") + (unitMap[u.toLowerCase()] || u))
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function translateTimeExpr(trimmed) {
+    // 1. Resets in ...
+    let m = trimmed.match(/^Resets in\s+<1m$/i);
+    if (m) return shortTimeUnits ? "<1m 后重置" : "不到 1 分钟后重置";
+
+    m = trimmed.match(/^Resets in\s+(\d+d(?:\s+\d+h)?|\d+h(?:\s+\d+m)?|\d+m)$/i);
+    if (m) {
+      return shortTimeUnits ? (m[1] + " 后重置") : (toZhDuration(m[1], true) + "后重置");
+    }
+
+    // 2. Time left (e.g. "2h 15m left", "30s left", "1d 2h 3m left")
+    m = trimmed.match(/^(\d+(?:d|h|m|s)(?:\s+\d+(?:h|m|s)){0,2})\s+left$/i);
+    if (m) {
+      return "剩余 " + (shortTimeUnits ? m[1] : toZhDuration(m[1], true));
+    }
+
+    // 3. Worked for / Thought for
+    m = trimmed.match(/^Worked for\s+(\d+(?:d|h|m|s)(?:\s+\d+(?:h|m|s)){0,2})$/i);
+    if (m) {
+      return "已耗时 " + (shortTimeUnits ? m[1] : toZhDuration(m[1], true));
+    }
+    m = trimmed.match(/^Thought for\s+(\d+(?:d|h|m|s)(?:\s+\d+(?:h|m|s)){0,2})$/i);
+    if (m) {
+      return "思考了 " + (shortTimeUnits ? m[1] : toZhDuration(m[1], true));
+    }
+
+    // 4. Relative ago / now
+    if (/^just now$/i.test(trimmed)) return shortTimeUnits ? "just now" : "刚刚";
+    if (trimmed === "now") return shortTimeUnits ? "now" : "刚刚";
+    m = trimmed.match(/^(\d+(?:mo|y|w|d|h|m|s))\s+ago$/i);
+    if (m) {
+      return (shortTimeUnits ? m[1] : toZhDuration(m[1], true)) + (shortTimeUnits ? " 前" : "前");
+    }
+
+    // 5. Standalone short relative time (sidebar: 2m, 1h, 2d, 5d, 7d, 18s, 2h 15m, 1d 2h 3m)
+    if (/^\d+(?:mo|y|w|d|h|m|s)$/.test(trimmed)) {
+      return shortTimeUnits ? null : toZhDuration(trimmed, false);
+    }
+    if (/^\d+(?:d|h|m)\s+\d+(?:h|m|s)(?:\s+\d+(?:m|s))?$/.test(trimmed)) {
+      return shortTimeUnits ? null : toZhDuration(trimmed, true);
+    }
+    return null;
+  }
+
   function lookupCore(trimmed) {
     if (keepEnglishOptions && KEEP_ENGLISH_OPTIONS_SET.has(trimmed.toLowerCase())) {
       return null;
+    }
+    const timeHit = translateTimeExpr(trimmed);
+    if (timeHit !== null) {
+      return timeHit;
     }
     if (Object.prototype.hasOwnProperty.call(exactDict, trimmed)) {
       return exactDict[trimmed];
@@ -185,7 +243,10 @@
       return;
     }
 
-    const translated = translateString(orig);
+    const translated =
+      orig.trim() === "Free" && parent.closest && parent.closest('[data-testid="context-usage-panel"]')
+        ? orig.replace("Free", "空余")
+        : translateString(orig);
     if (translated) {
       if (cur !== translated) {
         lastWrittenTextMap.set(node, translated);
@@ -721,6 +782,9 @@
     addItem("选项名保留英文", keepEnglishOptions, () => {
       ipc.invoke("i18n:set-prefs", { keepEnglishOptions: !keepEnglishOptions }).catch(() => {});
     });
+    addItem("时间单位保留 d/h/m", shortTimeUnits, () => {
+      ipc.invoke("i18n:set-prefs", { shortTimeUnits: !shortTimeUnits }).catch(() => {});
+    });
     addItem(entryMode === "floating" ? "停靠到标题栏" : "切换为悬浮按钮", false, () => {
       const nextMode = entryMode === "floating" ? "titlebar" : "floating";
       ipc.invoke("i18n:set-prefs", { entryMode: nextMode }).catch(() => {});
@@ -1104,18 +1168,18 @@
           return;
         }
         if (!pluginEnabled) return;
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey) {
-          if (e.key === "L" || e.key === "l") {
-            e.preventDefault();
-            e.stopPropagation();
-            ipc.invoke("i18n:toggle-locale").then((next) => {
-              showToast(next === "zh-CN" ? "已切换为：简体中文" : "Switched to: English");
-            }).catch(() => {});
-          } else if (e.key === "U" || e.key === "u") {
-            e.preventDefault();
-            e.stopPropagation();
-            collectAndExportUntranslated();
-          }
+        if ((e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey && (e.key === "L" || e.key === "l")) {
+          e.preventDefault();
+          e.stopPropagation();
+          ipc.invoke("i18n:toggle-locale").then((next) => {
+            showToast(next === "zh-CN" ? "已切换为：简体中文" : "Switched to: English");
+          }).catch(() => {});
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === "U" || e.key === "u")) {
+          e.preventDefault();
+          e.stopPropagation();
+          collectAndExportUntranslated();
         }
       },
       true
