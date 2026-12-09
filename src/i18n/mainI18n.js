@@ -19,6 +19,8 @@ const PLUGIN_DICT_PATH = path.join(
   "dict-zh-cn.json"
 );
 const BUILTIN_DICT_PATH = path.join(__dirname, "dict-zh-cn.json");
+const AGY_CONFIG_DIR = path.join(os.homedir(), ".gemini", "config");
+const AGY_CONFIG_PATH = path.join(AGY_CONFIG_DIR, "config.json");
 const LANG_MENU_ID = "antigravity-i18n-language";
 
 function readJsonSafe(filePath, fallback) {
@@ -29,6 +31,14 @@ function readJsonSafe(filePath, fallback) {
     console.warn(`[i18n-zh-cn] Failed to read ${filePath}:`, err.message);
     return fallback;
   }
+}
+
+function isPluginEnabled() {
+  const cfg = readJsonSafe(AGY_CONFIG_PATH, null);
+  const entry = cfg && cfg.plugins && cfg.plugins["antigravity-zh-cn"];
+  if (!entry || typeof entry !== "object") return true;
+  if (entry.disabled === true || entry.enabled === false) return false;
+  return true;
 }
 
 function getPrefs() {
@@ -362,9 +372,11 @@ function installMainI18n(electronOverride) {
   console.log(`[i18n-zh-cn] initialized (locale=${currentPrefs.locale}, dict=${resolveBaseDictPath()})`);
 
   function buildBundlePayload(prefs) {
+    const pluginEnabled = isPluginEnabled();
     const dict = loadDictionary();
     return {
-      locale: prefs.locale,
+      pluginEnabled,
+      locale: pluginEnabled ? prefs.locale : "en",
       keepEnglishOptions: prefs.keepEnglishOptions,
       entryMode: prefs.entryMode,
       exact: dict.exact,
@@ -484,6 +496,16 @@ function installMainI18n(electronOverride) {
     }
   } catch (_) {}
 
+  try {
+    if (fs.existsSync(AGY_CONFIG_DIR)) {
+      fs.watch(AGY_CONFIG_DIR, (_eventType, filename) => {
+        if (!filename || filename === "config.json") {
+          scheduleHotReload();
+        }
+      });
+    }
+  } catch (_) {}
+
   if (Menu && typeof Menu.buildFromTemplate === "function") {
     const origBuildFromTemplate = Menu.buildFromTemplate.bind(Menu);
     const origSetAppMenu =
@@ -496,7 +518,7 @@ function installMainI18n(electronOverride) {
         return origBuildFromTemplate(template);
       }
 
-      const dict = loadDictionary();
+      const pluginEnabled = isPluginEnabled();
       const hasLangItem = template.some((i) => i && i.id === LANG_MENU_ID);
       const isApp = isAppMenuTemplate(template);
       const isTray = !isApp && isTrayMenuTemplate(template);
@@ -505,6 +527,11 @@ function installMainI18n(electronOverride) {
         lastAppMenuTemplate = template;
       }
 
+      if (!pluginEnabled) {
+        return origBuildFromTemplate(template);
+      }
+
+      const dict = loadDictionary();
       const translated = cloneAndTranslateTemplate(template, dict, currentPrefs.locale);
 
       if (!hasLangItem && (isApp || isTray)) {

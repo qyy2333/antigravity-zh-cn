@@ -43,6 +43,7 @@
   const origAttrMap = new WeakMap();
   const lastWrittenAttrMap = new WeakMap();
 
+  let pluginEnabled = true;
   let currentLocale = "zh-CN";
   let keepEnglishOptions = false;
   let entryMode = "titlebar";
@@ -66,7 +67,8 @@
 
   function compileBundle(bundle) {
     if (!bundle) return;
-    currentLocale = bundle.locale === "en" ? "en" : "zh-CN";
+    pluginEnabled = bundle.pluginEnabled !== false;
+    currentLocale = !pluginEnabled ? "en" : (bundle.locale === "en" ? "en" : "zh-CN");
     keepEnglishOptions = Boolean(bundle.keepEnglishOptions);
     entryMode = bundle.entryMode === "floating" ? "floating" : "titlebar";
 
@@ -733,7 +735,7 @@
     addSep();
     const footer = document.createElement("div");
     footer.className = "agy-i18n-menu-footer";
-    footer.textContent = `v1.2.0 · ${Object.keys(exactDict).length} 词条`;
+    footer.textContent = "antigravity-zh-cn · 简体中文";
     menu.appendChild(footer);
 
     document.body.appendChild(menu);
@@ -937,6 +939,13 @@
     const prevApplying = isApplying;
     isApplying = true;
     try {
+      if (!pluginEnabled) {
+        unmountTitlebarButton();
+        unmountFloatingButton();
+        closeOptionsMenu();
+        hideTooltip();
+        return;
+      }
       if (entryMode === "titlebar") {
         const anchor = findTitlebarAnchor();
         if (anchor) {
@@ -1048,6 +1057,7 @@
         scheduleFlush();
       }
       if (
+        pluginEnabled &&
         hasExternalMutation &&
         ((entryMode === "titlebar" && (!titlebarButton || !titlebarButton.isConnected)) ||
           (entryMode === "floating" && (!floatingButton || !floatingButton.isConnected)))
@@ -1093,6 +1103,7 @@
           closeOptionsMenu();
           return;
         }
+        if (!pluginEnabled) return;
         if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey) {
           if (e.key === "L" || e.key === "l") {
             e.preventDefault();
